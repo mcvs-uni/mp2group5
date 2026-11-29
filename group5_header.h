@@ -477,6 +477,37 @@ class Records{
     return false;
   }
 
+bool isCinemaRegistered (const string& type, const string& name, const string& address) {
+  string line, listedName, cinemaID, fileLine;
+  int space, lineNumber = 0;
+
+  ifstream list(type+" List.txt");
+  if(!list.is_open()) return false;
+
+  while(getline(list,line)) {
+    space=line.find(' ');
+    if (space<0) continue;
+    cinemaID=line.substr(0, space);
+    listedName=line.substr(space + 1);
+
+    if (input.makeUppercase(listedName)==input.makeUppercase(name)) {
+      ifstream cinemaFile(cinemaID+".txt");
+      lineNumber=0;
+    
+      while(getline(cinemaFile,fileLine)) {
+        if(lineNumber==2&&input.makeUppercase(fileLine)==input.makeUppercase(address)){
+          cinemaFile.close();
+          list.close();
+          return true;
+        }
+      }
+    }
+    cinemaFile.close();
+  }
+  list.close();
+  return true;
+}
+
   bool isIDinList(const string& ID, const string& type){
     string line;
     ifstream list(type+" List.txt");
@@ -635,7 +666,6 @@ class Cinema: public Records{
 
     cout<<"Cinema name: ";
     cinemaName=input.readRequired("Cinema name is required.");
-    //Cinema name validation to bar the user from inputting the same cinema twice to be inputted
     
     cout<<"Street: ";
     streetName=input.readRequired("Street is required.");
@@ -649,6 +679,13 @@ class Cinema: public Records{
     cout<<"City/municipality: ";
     areaName=input.readRequired("City/municipality is required.");
 
+    address = streetName + ", " + buildingName + ", " + barangayName + ", " + areaName;
+
+    if (isCinemaRegistered("Cinema", cinemaName, address)) {
+      cout<<"cinemaName<<" is already registered. Cinema was not added.\n";
+      return;
+    }
+
     cout<<"Number of rows: ";
     while (!input.integerValidation(numberOfRows) || numberOfRows<=0 || numberOfRows>MAX_ROWS){
       cout<<"Invalid input. Please type a number from 1-26: ";
@@ -658,6 +695,7 @@ class Cinema: public Records{
     while (!input.integerValidation(seatsPerRow) || seatsPerRow<=0 || seatsPerRow>MAX_SEATS){
       cout<<"Invalid input. Please type a number from 1-26: ";
     }
+    
     capacity=numberOfRows*seatsPerRow;
 
     cout<<"Contact number: ";
@@ -691,7 +729,7 @@ class Cinema: public Records{
     setID(generateNewID('I'));
     ofstream file(getFileName());
     file<<cinemaName<<"\n";
-    file<<streetName<<", "<<buildingName<<", "<<barangayName<<", "<<areaName<<"\n";
+    file<<address<<"\n";
     file<<"Number of rows: "<<numberOfRows<<"\n";
     file<<"Number of seats per row: "<<capacity/numberOfRows<<"\n";
     file<<"Capacity: "<<capacity<<"\n";
@@ -737,10 +775,10 @@ void displayCinema() {
         else break;
 
         cout<<"Enter Cinema ID to view, or 0 to go back: ";
-        cinemaID = input.readRequired("Cinema ID is required.");
-        cinemaID = input.makeUppercase(cinemaID);
+        cinemaID=input.readRequired("Cinema ID is required.");
+        cinemaID=input.makeUppercase(cinemaID);
     }
-    if (cinemaID == "0") return;
+    if (cinemaID=="0") return;
 
     cout<<"\Cinema found. Here are the details:\n";
     displayFile(cinemaID);
@@ -757,8 +795,8 @@ void deleteCinema() {
     displayList("Cinema");
 
     cout<<"Enter Cinema ID to delete: ";
-    cinemaID = input.readRequired("Cinema ID is required.");
-    cinemaID = input.makeUppercase(cinemaID);
+    cinemaID=input.readRequired("Cinema ID is required.");
+    cinemaID=input.makeUppercase(cinemaID);
 
     while (cinemaID != "0") {
         if (!input.idValidation(cinemaID, 'I')) {
@@ -770,10 +808,10 @@ void deleteCinema() {
         else break;
 
         cout<<"Enter Cinema ID to delete, or 0 to go back: ";
-        cinemaID = input.readRequired("Cinema ID is required.");
-        cinemaID = input.makeUppercase(cinemaID);
+        cinemaID=input.readRequired("Cinema ID is required.");
+        cinemaID=input.makeUppercase(cinemaID);
     }
-    if (cinemaID == "0") return;
+    if (cinemaID=="0") return;
 
     cout<<"\nCinema found. Here are the details:\n";
     displayFile(cinemaID);
@@ -786,7 +824,7 @@ void deleteCinema() {
     setID(cinemaID);
     if (removeFileFromList(cinemaID, "Cinema")) {
         deleteFile();
-        cout<<"Successfully deleted " << cinemaID << ".\n";
+        cout<<"Successfully deleted "<<cinemaID<< ".\n";
     }
     else cout<<"Error. Failed to update the Cinema List.\n";
 }
@@ -1366,30 +1404,42 @@ class Manager: public User{
   // Start of Block 2
   void displayCinemaMenu() {
     char managerCinemaTaskChoice;
+    Cinema cinema;
     cout<<"============================================\n";
-    cout << "CINEMAS\n";
-    cout << "[1] Add Cinema\n";
-    cout << "[2] Show Cinema(s)\n";
-    cout << "[3] Delete Cinema\n";
-    cout << "[0] Return to Manager Menu\n";
+    cout<<"CINEMAS\n";
+    cout<<"[1] Add Cinema\n";
+    cout<<"[2] Show Cinema\n";
+    cout<<"[3] Show Cinemas\n";
+    cout<<"[4] Delete Cinema\n";
+    cout<<"[0] Return to Manager Menu\n";
     cout<<"============================================\n";
-    cout << "Select your desired function:\n";
-    cin >> managerCinemaTaskChoice;  
+    cout<<"Select your desired function:\n";
+    cin>>managerCinemaTaskChoice;  
   
     switch (managerCinemaTaskChoice) {
       case '1': {
-      Cinema cinema;
+      cin.ignore(1000, '\n');
       cinema.addCinemaDetails();
       break;
       }
       
-      case '2':
-      cout<<"TBA";
+      case '2': {
+      cin.ignore(1000, '\n');
+      cinema.displayCinema();
       break;
+      }
       
-      case '3':
-      cout<<"TBA";
+      case '3': {
+      cin.ignore(1000, '\n');
+      cinema.displayAllCinemas();
       break;
+      }
+
+      case '4': {
+      cin.ignore(1000, '\n');
+      cinema.deleteCinema();
+      break;
+      }
       
       case '0':
       break;
