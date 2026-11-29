@@ -6,6 +6,7 @@
 #include <cctype>
 #include <ctime>
 #include <sstream>
+#include <regex>
 using namespace std;
 
 const int MAX_ROWS=26;
@@ -122,6 +123,11 @@ class ValidationHelpers{
       if(mobile[i]<'0' || mobile[i]>'9') return false;
     }
     return true;
+  }
+
+  bool contactNumberValidation(const string& contact) {
+    static const regex contactNumberPattern(R"(^\+63(9[0-9]{9}|[2-8][0-9]{8})$)");
+    return regex_match(contactNumber, contactNumberPattern);
   }
 
   int modeofPaymentValidation(string payment){
@@ -656,12 +662,14 @@ class Cinema: public Records{
 
     cout<<"Contact number: ";
     contactNumber=input.readLine();
-    while(!input.mobileNumberValidation(contactNumber)){ //Landline validation to be inserted
-      if(contactNumber.empty()) cout<<"Contact number is required.";
+    while(!input.contactNumberValidation(contactNumber)){ 
+      if(contactNumber.empty()){
+        cout<<"Contact number is required.\n";
+        cout<<"Please try again: ";
+      }
       else{
-        cin.clear();
-        cin.ignore(1000, '\n');
-        //A fix for the error where it does not output an error message if the number is only +X is to be inserted
+        cout << "Invalid input. Valid format is +63XXXXXXXXX (for landline numbers)\n";
+        cout << "or +63XXXXXXXXXX (for mobile numbers): ";
       }
       contactNumber=input.readLine();
     }
