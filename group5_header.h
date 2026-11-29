@@ -628,47 +628,47 @@ class Cinema: public Records{
     float ticketPrice;
 
     cout<<"Cinema name: ";
-    cin.ignore(1000, '\n');
     cinemaName=input.readRequired("Cinema name is required.");
+    //Cinema name validation to bar the user from inputting the same cinema twice to be inputted
     
     cout<<"Street: ";
     streetName=input.readRequired("Street is required.");
 
-    cout << "Building/subdivision: ";
+    cout<<"Building/subdivision: ";
     buildingName=input.readRequired("Building/subdivision is required.");
 
-    cout << "Barangay: ";
+    cout<<"Barangay: ";
     barangayName=input.readRequired("Barangay is required.");
 
-    cout << "City/municipality: ";
+    cout<<"City/municipality: ";
     areaName=input.readRequired("City/municipality is required.");
 
     cout<<"Number of rows: ";
     while (!input.integerValidation(numberOfRows) || numberOfRows<=0 || numberOfRows>MAX_ROWS){
-      cout << "Invalid input. Try again: ";
+      cout<<"Invalid input. Please type a number from 1-26: ";
     }
 
     cout<<"Seats per row: ";
     while (!input.integerValidation(seatsPerRow) || seatsPerRow<=0 || seatsPerRow>MAX_SEATS){
-      cout << "Invalid input. Try again: ";
+      cout<<"Invalid input. Please type a number from 1-26: ";
     }
     capacity=numberOfRows*seatsPerRow;
 
-    cout << "Contact number: ";
-    cin.ignore(1000,'\n');
+    cout<<"Contact number: ";
     contactNumber=input.readLine();
-    while(!input.mobileNumberValidation(contactNumber)){ //INSERT LANDLINE INPUT VALIDATION HERE.
+    while(!input.mobileNumberValidation(contactNumber)){ //Landline validation to be inserted
       if(contactNumber.empty()) cout<<"Contact number is required.";
       else{
         cin.clear();
         cin.ignore(1000, '\n');
+        //A fix for the error where it does not output an error message if the number is only +X is to be inserted
       }
       contactNumber=input.readLine();
     }
 
     cout << "Add the cinema's ticket price: ";
     while (!input.floatValidation(ticketPrice) || ticketPrice<=0) {
-      cout << "Invalid input. Try again: ";
+      cout<<"Invalid input. Please type a positive number: ";
     }
 
     cout<<"Cinema type: ";
@@ -695,6 +695,93 @@ class Cinema: public Records{
     addToRecords(id, cinemaName, "Cinema");
     cout<<"\nCinema code: "<<id<<"\n";
   }
+
+void displayAllCinemas() {
+    if (isListEmpty("Cinema")) {
+        cout<<"No cinemas added yet.\n";
+        return;
+    }
+
+    displayList("Cinema");
+}
+
+void displayCinema() {
+    string cinemaID;
+
+    if (isListEmpty("Cinema")) {
+        cout<<"No cinemas added yet.\n";
+        return;
+    }
+
+    displayList("Cinema");
+
+    cout<<"Enter Cinema ID to view: ";
+    cinemaID = input.readRequired("Cinema ID is required.");
+    cinemaID = input.makeUppercase(cinemaID);
+
+    while (cinemaID != "0") {
+        if (!input.idValidation(cinemaID, 'I')) {
+            cout<<"Invalid input. Please follow the format (I-XXX).\n";
+        }
+        else if (!isIDinList(cinemaID, "Cinema")) {
+            cout<<"Cinema "<<cinemaID<<" does not exist. Please choose from the list above.\n";
+        }
+        else break;
+
+        cout<<"Enter Cinema ID to view, or 0 to go back: ";
+        cinemaID = input.readRequired("Cinema ID is required.");
+        cinemaID = input.makeUppercase(cinemaID);
+    }
+    if (cinemaID == "0") return;
+
+    cout<<"\Cinema found. Here are the details:\n";
+    displayFile(cinemaID);
+}
+
+void deleteCinema() {
+    string cinemaID;
+
+    if (isListEmpty("Cinema")) {
+        cout<<"No cinemas added yet.\n";
+        return;
+    }
+
+    displayList("Cinema");
+
+    cout<<"Enter Cinema ID to delete: ";
+    cinemaID = input.readRequired("Cinema ID is required.");
+    cinemaID = input.makeUppercase(cinemaID);
+
+    while (cinemaID != "0") {
+        if (!input.idValidation(cinemaID, 'I')) {
+            cout<<"Invalid input. Please follow the format (I-XXX).\n";
+        }
+        else if (!isIDinList(cinemaID, "Cinema")) {
+            cout<<"Cinema "<<cinemaID<<" does not exist. Please choose from the list above.\n";
+        }
+        else break;
+
+        cout<<"Enter Cinema ID to delete, or 0 to go back: ";
+        cinemaID = input.readRequired("Cinema ID is required.");
+        cinemaID = input.makeUppercase(cinemaID);
+    }
+    if (cinemaID == "0") return;
+
+    cout<<"\nCinema found. Here are the details:\n";
+    displayFile(cinemaID);
+
+    if (!input.confirmationValidation("WARNING: Are you sure you want to delete " + cinemaID + "?")) {
+        cout<<"Deletion cancelled.\n";
+        return;
+    }
+
+    setID(cinemaID);
+    if (removeFileFromList(cinemaID, "Cinema")) {
+        deleteFile();
+        cout<<"Successfully deleted " << cinemaID << ".\n";
+    }
+    else cout<<"Error. Failed to update the Cinema List.\n";
+}
 };
 
 class Movie: public Records{
