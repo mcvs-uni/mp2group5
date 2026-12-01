@@ -127,7 +127,7 @@ class ValidationHelpers{
 
   bool contactNumberValidation(const string& contact) {
     static const regex contactNumberPattern(R"(^\+63(9[0-9]{9}|[2-8][0-9]{8})$)");
-    return regex_match(contactNumber, contactNumberPattern);
+    return regex_match(contact, contactNumberPattern);
   }
 
   int modeofPaymentValidation(string payment){
@@ -163,15 +163,10 @@ class ValidationHelpers{
   }
 
   bool emailValidation(const string& email) {
-    int atposition = -1;
-
-    for (int i = 0; i < (int)email.length(); i++) {
-      if (email[i] == ' ') return false;
-      if (email[i] == '@') {
-          if (atposition != -1) return false;
-          atposition = i;
-      }
-    }
+    static const regex emailPattern(R"(^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$)");
+    std::smatch match;
+    return regex_match(email, emailPattern);
+  }
 
     if (atposition <= 0 || atposition == (int)email.length() - 1) return false;
     for (int i = atposition + 1; i < (int)email.length(); i++) {
@@ -640,6 +635,10 @@ class CustomerRecords: public Records{
     }
 
     ofstream file(getFileName());
+    if(!file.is_open()){
+      cout<<"Error creating the customer file. Customer was not added.\n";
+      return;
+    }
     file<<customerName<<"\n";
     file<<address<<"\n";
     file<<mobileNumber<<"\n";
@@ -647,10 +646,83 @@ class CustomerRecords: public Records{
     file<<email<<"\n";
     file<<"Customer ID # "<<id<<"\n";
     file.close();
+    if(file.fail()){
+      remove(getFileName().c_str());
+      cout<<"Error saving the customer file. Customer was not added.\n";
+      return;
+    }
 
-    addToRecords(id, customerName, "Customer");
+    if(!addToRecords(id, customerName, "Customer")){
+      remove(getFileName().c_str());
+      cout<<"Error updating the customer database. Customer was not added.\n";
+      return;
+    }
     cout<<"\nCustomer added successfully.\n";
     cout<<"Customer ID: "<<id<<"\n";
+  }
+
+  void showAllCustomers(){
+    if(isListEmpty("Customer")){
+      cout<<"No customers have been registered yet.\n";
+      return;
+    }
+    displayList("Customer");
+  }
+
+  void showCustomer(){
+    string customerID;
+    if(isListEmpty("Customer")){
+      cout<<"No customers have been registered yet.\n";
+      return;
+    }
+    displayList("Customer");
+    cout<<"Enter Customer ID to view (C-XXX), or 0 to go back: ";
+    customerID=input.makeUppercase(input.readRequired("Customer ID is required."));
+    while(customerID!="0" && (!input.idValidation(customerID, 'C') || !isIDinList(customerID, "Customer"))){
+      cout<<"Customer ID not found. Please enter a valid ID from the list, or 0 to go back: ";
+      customerID=input.makeUppercase(input.readRequired("Customer ID is required."));
+    }
+    if(customerID=="0") return;
+    cout<<"\nCustomer found. Here are the details:\n";
+    displayFile(customerID);
+  }
+
+  void deleteCustomer(){
+    string customerID;
+    if(isListEmpty("Customer")){
+      cout<<"No customers have been registered yet.\n";
+      return;
+    }
+    displayList("Customer");
+    cout<<"Enter Customer ID to delete (C-XXX), or 0 to go back: ";
+    customerID=input.makeUppercase(input.readRequired("Customer ID is required."));
+    while(customerID!="0" && (!input.idValidation(customerID, 'C') || !isIDinList(customerID, "Customer"))){
+      cout<<"Customer ID not found. Please enter a valid ID from the list, or 0 to go back: ";
+      customerID=input.makeUppercase(input.readRequired("Customer ID is required."));
+    }
+    if(customerID=="0") return;
+
+    cout<<"\nCustomer found. Here are the details:\n";
+    displayFile(customerID);
+    if(!input.confirmationValidation("WARNING: Are you sure you want to delete "+customerID+"?")){
+      cout<<"Deletion cancelled.\n";
+      return;
+    }
+
+    setID(customerID);
+    if(!ifFileExists()){
+      cout<<"Customer file is missing. No records were changed.\n";
+      return;
+    }
+    if(!deleteFile()){
+      cout<<"Error. Could not delete the customer file.\n";
+      return;
+    }
+    if(!removeFileFromList(customerID, "Customer")){
+      cout<<"Customer file was deleted, but the customer list could not be updated.\n";
+      return;
+    }
+    cout<<"Successfully deleted "<<customerID<<". The ID will not be reused.\n";
   }
 
   private:
@@ -1491,6 +1563,32 @@ class Manager: public User{
         default:
         cout << "\nInvalid option. Please try again.\n";
         break;
+      }
+    }
+  }
+
+ void displayCustomerMenu(){
+    char choice;
+    CustomerRecords customers;
+    while(true){
+      cout<<"============================================\n";
+      cout<<"CUSTOMERS\n";
+      cout<<"[1] Add customer\n";
+      cout<<"[2] Show customer\n";
+      cout<<"[3] Show all customers\n";
+      cout<<"[4] Delete customer\n";
+      cout<<"[0] Return to Manager Menu\n";
+      cout<<"============================================\n";
+      cout<<"Select your desired function: ";
+      cin>>choice;
+      cin.ignore(1000, '\n');
+      switch(choice){
+        case '1': customers.addCustomer(); break;
+        case '2': customers.showCustomer(); break;
+        case '3': customers.showAllCustomers(); break;
+        case '4': customers.deleteCustomer(); break;
+        case '0': return;
+        default: cout<<"Invalid option. Please try again.\n"; break;
       }
     }
   }
