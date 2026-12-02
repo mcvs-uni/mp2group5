@@ -1868,7 +1868,8 @@ class Customer: public User{
       }
 
       case '3':{
-        cout<<"test - choice 3\n";
+        Movie movie;
+        movie.displayAllMovies();
         break;
       }
 
