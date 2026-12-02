@@ -1767,25 +1767,21 @@ void displayMovieMenu(){
       switch(choice){
         
         case '1': {
-          cin.ignore(1000, '\n');
           customers.addCustomer();
           break;
         }
         
         case '2': {
-          cin.ignore(1000, '\n');
           customers.showCustomer();
           break;
         }
         
         case '3': {
-          cin.ignore(1000, '\n');
           customers.showAllCustomers();
           break;
         }
         
         case '4': {
-          cin.ignore(1000, '\n');
           customers.deleteCustomer();
           break;
         }
