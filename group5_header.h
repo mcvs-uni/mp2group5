@@ -838,7 +838,7 @@ void displayCinema() {
 
     displayList("Cinema");
 
-    cout<<"Enter Cinema ID to view: ";
+    cout<<"\nEnter Cinema ID to view: ";
     cinemaID = input.readRequired("Cinema ID is required.");
     cinemaID = input.makeUppercase(cinemaID);
 
