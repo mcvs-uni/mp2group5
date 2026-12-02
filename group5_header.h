@@ -732,7 +732,7 @@ class CustomerRecords: public Records{
 class Cinema: public Records{
   public:
   void addCinemaDetails() {
-    string cinemaName, streetName, buildingName, barangayName, areaName, contactNumber, cinemaType;
+    string cinemaName, streetName, buildingName, barangayName, areaName, contactNumber, cinemaType, address;
     int capacity, numberOfRows, cinemaIndex, seatsPerRow;
     float ticketPrice;
 
