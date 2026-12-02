@@ -857,7 +857,7 @@ void displayCinema() {
     }
     if (cinemaID=="0") return;
 
-    cout<<"\Cinema found. Here are the details:\n";
+    cout<<"\nCinema found. Here are the details:\n";
     displayFile(cinemaID);
 }
 
