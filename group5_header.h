@@ -167,7 +167,7 @@ class ValidationHelpers{
     std::smatch match;
     return regex_match(email, emailPattern);
   }
-
+/* (old email validation code)
     if (atposition <= 0 || atposition == (int)email.length() - 1) return false;
     for (int i = atposition + 1; i < (int)email.length(); i++) {
       if (email[i] == '.') {
@@ -175,8 +175,8 @@ class ValidationHelpers{
       }
     }
     return false;
-  }
-
+  } 
+  */
   bool idValidation(string ID, char prefix){
     if(ID.length()!=5 || ID[0]!=prefix || ID[1]!='-') return false;
     for(int i=2; i<5; i++){
