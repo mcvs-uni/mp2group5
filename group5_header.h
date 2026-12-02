@@ -163,20 +163,24 @@ class ValidationHelpers{
   }
 
   bool emailValidation(const string& email) {
-    static const regex emailPattern(R"(^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$)");
-    std::smatch match;
-    return regex_match(email, emailPattern);
+        int atposition = -1;
+        for (int i = 0; i < (int)email.length(); i++) {
+            if (email[i] == ' ') return false;
+            if (email[i] == '@') {
+                if (atposition != -1) return false;
+                atposition = i;
+            }
+        }
+
+        if (atposition <= 0 || atposition == (int)email.length() - 1) return false;
+        for (int i = atposition + 1; i < (int)email.length(); i++) {
+            if (email[i] == '.') {
+                if (i > atposition + 1 && i < (int)email.length() - 1) return true;
+            }
+        }
+        return false;
   }
-/* (old email validation code)
-    if (atposition <= 0 || atposition == (int)email.length() - 1) return false;
-    for (int i = atposition + 1; i < (int)email.length(); i++) {
-      if (email[i] == '.') {
-          if (i > atposition + 1 && i < (int)email.length() - 1) return true;
-      }
-    }
-    return false;
-  } 
-  */
+
   bool idValidation(string ID, char prefix){
     if(ID.length()!=5 || ID[0]!=prefix || ID[1]!='-') return false;
     for(int i=2; i<5; i++){
