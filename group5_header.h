@@ -1631,7 +1631,7 @@ class Manager: public User{
       }
 
       case '4':{
-        cout<<"test - choice 4\n";
+        displayCustomerMenu();
         break;
       }
 
@@ -1765,12 +1765,37 @@ void displayMovieMenu(){
       cin>>choice;
       cin.ignore(1000, '\n');
       switch(choice){
-        case '1': customers.addCustomer(); break;
-        case '2': customers.showCustomer(); break;
-        case '3': customers.showAllCustomers(); break;
-        case '4': customers.deleteCustomer(); break;
-        case '0': return;
-        default: cout<<"Invalid option. Please try again.\n"; break;
+        
+        case '1': {
+          cin.ignore(1000, '\n');
+          customers.addCustomer();
+          break;
+        }
+        
+        case '2': {
+          cin.ignore(1000, '\n');
+          customers.showCustomer();
+          break;
+        }
+        
+        case '3': {
+          cin.ignore(1000, '\n');
+          customers.showAllCustomers();
+          break;
+        }
+        
+        case '4': {
+          cin.ignore(1000, '\n');
+          customers.deleteCustomer();
+          break;
+        }
+        
+        case '0':
+        return;
+
+        default:
+        cout<<"\nInvalid input. Option must be between 0 and 4.\n";
+        break;
       }
     }
   }
