@@ -125,9 +125,9 @@ class ValidationHelpers{
     return true;
   }
 
-  bool contactNumberValidation(const string& contact) {
+  bool contactNumberValidation(const string& contactNumber) {
     static const regex contactNumberPattern(R"(^\+63(9[0-9]{9}|[2-8][0-9]{8})$)");
-    return regex_match(contact, contactNumberPattern);
+    return regex_match(contactNumber, contactNumberPattern);
   }
 
   int modeofPaymentValidation(string payment){
