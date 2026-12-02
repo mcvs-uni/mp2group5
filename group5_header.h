@@ -902,52 +902,144 @@ void deleteCinema() {
 }
 };
 
-class Movie: public Records{
-  public:
-  void addMovie(){
-    string movieName, movieGenre, startDate, endDate, movieRating, mobileNumber, email, contactPerson;
-    int ratingIndex, genreIndex;
-    cout << "\nMovie name: ";
-    getline(cin, movieName);
+class Movie : public Records {
+public:
+  Movie() : Records() {}
 
-    cout << "Genre (Action, Romance, Comedy, Sci-Fi, Drama, Horror, Animated, or Documentary): ";
-    getline(cin, movieGenre);
+  bool dateValidation(const string& date) {
+    int month, day, year, currentYear, currentMonth, currentDay;
+
+    if (date.length() != 10 || date[4] != '-' || date[7] != '-') return false;
+    if (!input.digitCheckString(date.substr(0, 4)) || !input.digitCheckString(date.substr(5, 2)) ||
+        !input.digitCheckString(date.substr(8, 2))) return false;
+
+    year = stoi(date.substr(0, 4));
+    month = stoi(date.substr(5, 2));
+    day = stoi(date.substr(8, 2));
+
+    if (year < 1900 || month < 1 || month > 12) return false;
+    if (day < 1 || day > input.daysInMonth(month, year)) return false;
+
+    input.getCurrentDate(currentYear, currentMonth, currentDay);
+    if (year < currentYear) return false;
+    if (year == currentYear && month < currentMonth) return false;
+    if (year == currentYear && month == currentMonth && day < currentDay) return false;
+    return true;
+  }
+
+  bool isMovieRegistered(const string& movieNameInput) {
+    string line, listedName;
+    int space;
+
+    ifstream list("Movie List.txt");
+    if (!list.is_open()) return false;
+
+    while (getline(list, line)) {
+      space = line.find(' ');
+      if (space < 0) continue;
+      listedName = line.substr(space + 1);
+
+      if (input.makeUppercase(listedName) == input.makeUppercase(movieNameInput)) {
+        list.close();
+        return true;
+      }
+    }
+    list.close();
+    return false;
+  }
+
+  void addMovie() {
+    string movieName, movieGenre, startDate, endDate, movieRating, mobileNumber, emailAddress, contactPerson;
+    int ratingIndex, genreIndex;
+
+    cout<<"\nMovie name: ";
+    movieName=input.readRequired("Movie name is required.");
+
+    if(isMovieRegistered(movieName)){
+      cout<<movieName<<" is already registered. Movie was not added.\n";
+      return;
+    }
+
+    cout<<"Genre (";
+    for(int i=0; i<8; i++){
+      cout<<movieGenres[i];
+      if(i<7) cout<<", ";
+    }
+    cout<<"): ";
+    movieGenre=input.readRequired("Genre is required.");
     genreIndex=input.genreValidation(movieGenre);
     while(genreIndex==-1){
-      cout<<"Invalid input. Valid movie genres are Action, Romance, Comedy, Sci-Fi, Drama, Horror, Animated, and Documentary: ";
-      getline(cin, movieGenre);
+      cout<<"Invalid input. Genre does not match available options (";
+      for(int i=0; i<8; i++){
+        cout<<movieGenres[i];
+        if(i<7) cout<<", ";
+      }
+      cout<<"): ";
+      movieGenre=input.readRequired("Genre is required.");
       genreIndex=input.genreValidation(movieGenre);
     }
+    movieGenre=movieGenres[genreIndex];
 
-    cout << "Start date (YYYY-MM-DD): ";
-    getline(cin, startDate);
+    cout<<"Start date (YYYY-MM-DD): ";
+    startDate=input.readRequired("Start date is required.");
+    while(!dateValidation(startDate)){
+      cout<<"Invalid input. Start date must be a valid future date in YYYY-MM-DD format: ";
+      startDate=input.readRequired("Start date is required.");
+    }
 
-    cout << "End date (YYYY-MM-DD): ";
-    getline(cin, endDate);
+    cout<<"End date (YYYY-MM-DD): ";
+    endDate=input.readRequired("End date is required.");
+    while(!dateValidation(endDate) || endDate<startDate){
+      if(!dateValidation(endDate)) cout<<"Invalid input. End date must be a valid future date in YYYY-MM-DD format: ";
+      else cout<<"Invalid input. End date cannot be earlier than start date: ";
+      endDate=input.readRequired("End date is required.");
+    }
 
-    cout << "Age Rating (G, PG, R-13, R-16, or R-18): ";
-    getline(cin, movieRating);
+    cout<<"Age Rating (";
+    for(int i=0; i<5; i++){
+      cout<<movieRatings[i];
+      if(i<4) cout<<", ";
+    }
+    cout<<"): ";
+    movieRating=input.readRequired("Age rating is required.");
     ratingIndex=input.ratingValidation(movieRating);
     while(ratingIndex==-1){
-      cout<<"Invalid input. Valid movie ratings are G, PG, R-13, R-16, and R-18: ";
-      getline(cin, movieRating);
+      cout<<"Invalid input. Age rating does not match available options (";
+      for(int i=0; i<5; i++){
+        cout<<movieRatings[i];
+        if(i<4) cout<<", ";
+      }
+      cout<<"): ";
+      movieRating=input.readRequired("Age rating is required.");
       ratingIndex=input.ratingValidation(movieRating);
     }
+    movieRating=movieRatings[ratingIndex];
 
-    cout << "Contact person: ";
-    getline(cin, contactPerson);
+    cout<<"Contact person: ";
+    contactPerson=input.readRequired("Contact person is required.");
 
-    cout << "Mobile number (+639XXXXXXXXX): ";
-    getline(cin, mobileNumber);
+    cout<<"Mobile number (+639XXXXXXXXX): ";
+    mobileNumber=input.readLine();
     while(!input.mobileNumberValidation(mobileNumber)){
-      cout<<"Invalid Mobile Number. Please use the format +639XXXXXXXXX: ";
-      getline(cin, mobileNumber);
+      if(mobileNumber.empty()) cout<<"Invalid input. Mobile number is required in +639XXXXXXXXX format: ";
+      else cout<<"Invalid input. Mobile number must follow the +639XXXXXXXXX format: ";
+      mobileNumber=input.readLine();
     }
 
-    cout << "Email address: ";
-    getline(cin, email);
+    cout<<"Email address: ";
+    emailAddress=input.readLine();
+    while(!input.emailValidation(emailAddress)){
+      if(emailAddress.empty()) cout<<"Invalid input. Email address is required: ";
+      else cout<<"Invalid input. Email address is not valid: ";
+      emailAddress=input.readLine();
+    }
 
     setID(generateNewID('M'));
+    if(!input.idValidation(id, 'M')){
+      cout<<"No movie IDs are available. Movie was not added.\n";
+      return;
+    }
+
     ofstream file(getFileName());
     file<<movieName<<endl;
     file<<movieGenre<<endl;
@@ -956,11 +1048,91 @@ class Movie: public Records{
     file<<"Rating: "<<movieRating<<endl;
     file<<contactPerson<<endl;
     file<<mobileNumber<<endl;
-    file<<email<<endl;
-    file<<"Event ID # "<<id<<endl;
+    file<<emailAddress<<endl;
+    file<<"Movie ID # "<<id<<endl;
     file.close();
+
     addToRecords(id, movieName, "Movie");
-    cout<<"\nMovie code: "<<id<<"\n";
+    cout<<"\nMovie ID: "<<id<<"\n";
+  }
+
+  void displayAllMovies(){
+    if(isListEmpty("Movie")){
+      cout<<"No movies added yet.\n";
+      return;
+    }
+
+    displayList("Movie");
+  }
+
+  void displayMovie(){
+    string movieId;
+
+    if(isListEmpty("Movie")){
+      cout<<"No movies added yet.\n";
+      return;
+    }
+
+    displayList("Movie");
+
+    cout<<"Enter Movie ID to view: ";
+    movieId=input.readRequired("Movie ID is required.");
+    movieId=input.makeUppercase(movieId);
+
+    while(movieId!="0"){
+      if(!input.idValidation(movieId, 'M')) cout<<"Invalid input. Movie ID must follow the M-XXX format.\n";
+      else if(!isIDinList(movieId, "Movie")) cout<<"Invalid input. Movie "<<movieId<<" does not exist, choose from the list above.\n";
+      else break;
+
+      cout<<"Enter Movie ID to view, or 0 to go back: ";
+      movieId=input.readRequired("Movie ID is required.");
+      movieId=input.makeUppercase(movieId);
+    }
+    if(movieId=="0") return;
+
+    cout<<"\nMovie found. Here are the details:\n";
+    displayFile(movieId);
+  }
+
+  void deleteMovie(){
+    string movieId;
+
+    if(isListEmpty("Movie")){
+      cout<<"No movies added yet.\n";
+      return;
+    }
+
+    displayList("Movie");
+
+    cout<<"Enter Movie ID to delete: ";
+    movieId=input.readRequired("Movie ID is required.");
+    movieId=input.makeUppercase(movieId);
+
+    while(movieId!="0"){
+      if(!input.idValidation(movieId, 'M')) cout<<"Invalid input. Movie ID must follow the M-XXX format.\n";
+      else if(!isIDinList(movieId, "Movie")) cout<<"Invalid input. Movie "<<movieId<<" does not exist, choose from the list above.\n";
+      else break;
+
+      cout<<"Enter Movie ID to delete, or 0 to go back: ";
+      movieId=input.readRequired("Movie ID is required.");
+      movieId=input.makeUppercase(movieId);
+    }
+    if(movieId=="0") return;
+
+    cout<<"\nMovie found. Here are the details:\n";
+    displayFile(movieId);
+
+    if(!input.confirmationValidation("WARNING: Are you sure you want to delete "+movieId+"?")){
+      cout<<"Deletion cancelled.\n";
+      return;
+    }
+
+    setID(movieId);
+    if(removeFileFromList(movieId, "Movie")){
+      deleteFile();
+      cout<<"Successfully deleted "<<movieId<<".\n";
+    }
+    else cout<<"Error. Failed to update the Movie List.\n";
   }
 };
 
@@ -1521,8 +1693,7 @@ class Manager: public User{
       break;
     }
   }
-
-  void displayMovieMenu() {
+void displayMovieMenu(){
     char managerMovieTaskChoice;
 
     while(true){
@@ -1535,33 +1706,39 @@ class Manager: public User{
       cout<<"[0] Return to Manager Menu\n";
       cout<<"============================================\n";
       cout<<"Select your desired function: ";
-      cin >> managerMovieTaskChoice;
-      cin.ignore();
+      cin>>managerMovieTaskChoice;
+      cin.ignore(1000, '\n');
 
-      switch (managerMovieTaskChoice) {
-        case '1': {
+      switch(managerMovieTaskChoice){
+        case '1':{
           Movie movie;
           movie.addMovie();
           break;
         }
-        
-        case '2':
-        cout<<"TBA";
-        break;
-        
-        case '3':
-        cout<<"TBA";
-        break;
-        
-        case '4':
-        cout<<"TBA";
-        break;
-        
+
+        case '2':{
+          Movie movie;
+          movie.displayMovie();
+          break;
+        }
+
+        case '3':{
+          Movie movie;
+          movie.displayAllMovies();
+          break;
+        }
+
+        case '4':{
+          Movie movie;
+          movie.deleteMovie();
+          break;
+        }
+
         case '0':
         return;
-        
+
         default:
-        cout << "\nInvalid option. Please try again.\n";
+        cout<<"\nInvalid input. Option must be between 0 and 4.\n";
         break;
       }
     }
