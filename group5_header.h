@@ -496,8 +496,8 @@ bool isCinemaRegistered (const string& type, const string& name, const string& a
           return true;
         }
       }
+      cinemaFile.close();
     }
-    cinemaFile.close();
   }
   list.close();
   return true;
@@ -754,7 +754,7 @@ class Cinema: public Records{
     address = streetName + ", " + buildingName + ", " + barangayName + ", " + areaName;
 
     if (isCinemaRegistered("Cinema", cinemaName, address)) {
-      cout<<"cinemaName<<" is already registered. Cinema was not added.\n";
+      cout<<cinemaName<<" is already registered. Cinema was not added.\n";
       return;
     }
 
