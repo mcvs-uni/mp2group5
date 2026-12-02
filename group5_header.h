@@ -741,7 +741,7 @@ class Cinema: public Records{
     int capacity, numberOfRows, cinemaIndex, seatsPerRow;
     float ticketPrice;
 
-    cout<<"Cinema name: ";
+    cout<<"\nCinema name: ";
     cinemaName=input.readRequired("Cinema name is required.");
     
     cout<<"Street: ";
