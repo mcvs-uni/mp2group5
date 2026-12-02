@@ -494,6 +494,7 @@ bool isCinemaRegistered (const string& type, const string& name, const string& a
       lineNumber=0;
     
       while(getline(cinemaFile,fileLine)) {
+        lineNumber++;
         if(lineNumber==2&&input.makeUppercase(fileLine)==input.makeUppercase(address)){
           cinemaFile.close();
           list.close();
@@ -504,7 +505,7 @@ bool isCinemaRegistered (const string& type, const string& name, const string& a
     }
   }
   list.close();
-  return true;
+  return false;
 }
 
   bool isIDinList(const string& ID, const string& type){
