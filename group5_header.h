@@ -1661,7 +1661,7 @@ class Manager: public User{
     cout<<"[4] Delete Cinema\n";
     cout<<"[0] Return to Manager Menu\n";
     cout<<"============================================\n";
-    cout<<"Select your desired function:\n";
+    cout<<"Select your desired function: ";
     cin>>managerCinemaTaskChoice;  
   
     switch (managerCinemaTaskChoice) {
